@@ -468,8 +468,3 @@ body .leaflet-tooltip{background:#0b0c0d;color:white;border:1px solid #363737;bo
 #map{border:1px solid #38393a;border-radius:8px}
 @media(max-width:620px){header.bs-head span{font-size:10px}body main .board{grid-template-columns:1fr}body main .board aside{min-height:130px}body main .board section{min-width:0}main .row{flex-wrap:wrap}}
 
-/* Undertow theme */
-:root{--bg:#061012;--surface:#0b1a1c;--line:#1d3336;--point:#35d0c0;--hi:#f4f1ea;--good:#35d0c0}
-html,body{background:#061012}.bs-head .wm{font:700 20px/1 Arial;letter-spacing:-.04em;color:#35d0c0!important}
-body main .card,main aside{background:#0b1a1c;border-color:#1d3336}body main button.primary{background:#35d0c0;color:#0a0a0a;border-color:#35d0c0}.bs-code:before{background:#35d0c0}h2::after{background:#1d3336}
-button.primary{background:var(--point)!important;color:#0a0a0a!important;border-color:var(--point)!important}
