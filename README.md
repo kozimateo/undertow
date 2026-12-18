@@ -2,7 +2,7 @@
 
 Read a niche before you film. Pick a YouTube niche or a channel, or import your TikTok / Instagram / YouTube Studio export, and Undertow measures what is working and why: the trend line, the outliers, the titles, the thumbnails, the lengths, the description habits and the posting times. It ends with a plan in plain language.
 
-![Undertow cover](docs/cover.jpg)
+![Undertow cover](docs/cover.svg)
 
 ![Running Undertow interface](docs/interface.webp)
 
