@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Undertow: read a niche before you film</title><meta name="description" content="Niche and channel analysis for YouTube, TikTok and Reels: trend line, outliers, titles, thumbnails, lengths, posting times and tips.">
+<link rel="stylesheet" href="/static/app.css"><meta name="theme-color" content="#070709">
+<style>
+  [hidden] { display: none !important; }
+  .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--line); margin-bottom: 12px; } .tabs button { border: 0; background: none; color: var(--muted); padding: 10px 14px; min-height: 0; }
+  .tabs button[aria-selected=true] { color: var(--hi); box-shadow: inset 0 -1px 0 var(--hi); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } .row > .grow { flex: 1 1 260px; }
+  textarea { width: 100%; min-height: 120px; box-sizing: border-box; } #log { font: 12px var(--mono); color: var(--muted); white-space: pre-wrap; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; } .stat { border: 1px solid var(--line); padding: 12px; background: var(--surface); }
+  .stat b { display: block; font: 600 22px/1.1 var(--mono); color: var(--hi); } .stat span { font: 11px var(--mono); color: var(--faint); }
+  .verdict { font: 600 15px var(--mono); color: var(--hi); } .v-hot { color: var(--good); } .v-cool { color: var(--warn); }
+  svg.chart { width: 100%; height: 180px; display: block; } .tips li { margin: 6px 0; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 13px; } .tbl th { text-align: left; font: 500 11px var(--mono); color: var(--faint); padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  .tbl td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; } .tbl td.n { font-family: var(--mono); text-align: right; white-space: nowrap; }
+  .scroll { overflow-x: auto; } .cmp { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; gap: 6px 12px; font-size: 13px; align-items: center; }
+  .bars b { display: block; height: 6px; background: var(--surface-2); margin: 2px 0; } .bars b i { display: block; height: 100%; background: var(--hi); } .bars b.o i { background: var(--dim); }
+  .bars small { font: 11px var(--mono); color: var(--faint); } .words { display: flex; flex-wrap: wrap; gap: 6px; } .words span { font: 12px var(--mono); border: 1px solid var(--line); padding: 2px 7px; }
+  .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; } .thumbs figure { margin: 0; } .thumbs img { width: 100%; display: block; border: 1px solid var(--line); }
+  .thumbs figcaption { font: 11px var(--mono); color: var(--faint); display: flex; gap: 3px; align-items: center; } .thumbs figcaption i { width: 10px; height: 10px; display: inline-block; }
+  .heat { display: grid; grid-template-columns: 40px repeat(8, 1fr); gap: 2px; font: 11px var(--mono); color: var(--faint); } .heat div { min-height: 26px; display: flex; align-items: center; justify-content: center; }
+  .heat .c { background: var(--surface-2); color: var(--text); } .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+</style></head>
+<body>
+<header class="bs-head"><a href="/" class="wm">Undertow</a><span>Niche intelligence</span></header>
+<main>
+  <div class="bs-code">niche + channel analysis</div>
+  <div class="hero"><h1>Undertow</h1>
+    <p class="muted">Pick a niche or a channel. Undertow pulls the videos, measures what is working and why (views per day, outliers, titles, thumbnails, length, description habits, posting times) and turns it into a plan.</p></div>
+
+  <div class="card">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-m="niche" aria-selected="true">Niche</button><button role="tab" data-m="channel">Channel</button><button role="tab" data-m="csv">Import CSV</button>
+    </div>
+    <div id="p-niche" class="row">
+      <input class="grow" id="q" type="text" placeholder="search a niche, e.g. faceless history documentary">
+      <select id="days" aria-label="Window"><option value="30">last 30 days</option><option value="90" selected>last 90 days</option><option value="180">last 6 months</option><option value="365">last year</option></select>
+      <select id="shorts" aria-label="Format"><option value="any">all formats</option><option value="short">Shorts only</option><option value="long">long-form only</option></select>
+      <select id="pages" aria-label="Depth"><option value="1">50 videos</option><option value="2" selected>100 videos</option><option value="4">200 videos</option></select>
+      <input id="region" type="text" placeholder="region (US)" maxlength="2" style="width:110px">
+    </div>
+    <div id="p-channel" class="row" hidden>
+      <input class="grow" id="ch" type="text" placeholder="@handle, channel URL or UC… id">
+      <select id="limit" aria-label="Uploads"><option value="50">last 50 uploads</option><option value="100" selected>last 100</option><option value="300">last 300</option></select>
+    </div>
+    <div id="p-csv" hidden>
+      <div class="row"><input type="file" id="cf" accept=".csv,text/csv"><select id="plat" aria-label="Platform"><option value="auto">detect platform</option><option value="tiktok">TikTok</option><option value="instagram">Instagram / Reels</option><option value="youtube">YouTube Studio</option><option value="facebook">Facebook</option></select></div>
+      <p class="faint" style="font-size:13px">Export from TikTok Studio, Instagram / Meta Business Suite or YouTube Studio (Content tab). Columns are matched by name: title, date, views, likes, comments, shares, saves, duration.</p>
+      <textarea id="csv" placeholder="…or paste CSV here"></textarea>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label class="mono" style="font-size:12px">viewer time zone <select id="tz"></select></label>
+      <label><input type="checkbox" id="th" checked> analyse thumbnails</label>
+      <button class="primary" id="go">Analyse</button>
+    </div>
+    <p id="key" class="faint" style="font-size:12px;margin:8px 0 0"></p>
+  </div>
+  <p id="log"></p><p id="err" class="v-dangerous"></p>
+
+  <section id="out" hidden>
+    <h2>overview</h2>
+    <div class="stats" id="stats"></div>
+    <h2>trend line</h2>
+    <p class="verdict" id="verdict"></p>
+    <svg class="chart" id="chart" viewBox="0 0 800 180" preserveAspectRatio="none" role="img" aria-label="Weekly uploads and median views per day"></svg>
+    <p class="faint" style="font-size:12px">Bars: uploads per week (supply). Line: median views per day of those uploads (demand). Rising line over flat bars = room to grow.</p>
+    <h2>plan</h2>
+    <ol class="tips" id="tips"></ol>
+    <h2>top videos by views per day</h2>
+    <div class="scroll"><table class="tbl" id="top"></table></div>
+    <h2>outliers</h2>
+    <p class="faint" style="font-size:12px" id="outnote"></p>
+    <div class="scroll"><table class="tbl" id="outl"></table></div>
+    <div class="grid2">
+      <div><h2>titles: winners vs the rest</h2><div class="cmp bars" id="tcmp"></div><h3>words in winning titles</h3><div class="words" id="tw"></div></div>
+      <div><h2>length</h2><div class="cmp bars" id="len"></div><h2>formats</h2><div class="cmp bars" id="fmt"></div><h2>descriptions</h2><div id="desc" class="cmp"></div></div>
+    </div>
+    <h2>thumbnails</h2>
+    <div class="cmp bars" id="thc"></div>
+    <div class="thumbs" id="thumbs" style="margin-top:12px"></div>
+    <h2>posting times</h2>
+    <p class="faint" style="font-size:12px">Median views per day vs the set's median, by upload slot in your chosen time zone. Brighter = better; empty = no uploads.</p>
+    <div class="heat" id="heat"></div>
+    <p style="margin-top:20px"><button id="dl">Download report (JSON)</button></p>
+  </section>
+</main>
+<footer class="mono faint" style="padding:24px 16px;font-size:12px">trend-scope · runs on your computer · AGPL-3.0</footer>
+<script>
+const $ = s => document.querySelector(s); let mode = "niche", REP = null;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => n == null ? "–" : n >= 1e9 ? (n/1e9).toFixed(1)+"B" : n >= 1e6 ? (n/1e6).toFixed(1)+"M" : n >= 1e4 ? (n/1e3).toFixed(0)+"k" : n >= 1e3 ? (n/1e3).toFixed(1)+"k" : Math.round(n).toString();
+const dur = s => s == null ? "" : s < 60 ? s+"s" : Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+const link = (u, t) => /^https:\/\//.test(u || "") ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>` : esc(t);
+for (let h = -12; h <= 14; h++) $("#tz").insertAdjacentHTML("beforeend", `<option value="${h}">UTC${h>=0?"+":""}${h}</option>`);
+$("#tz").value = String(-Math.round(new Date().getTimezoneOffset()/60));
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  mode = b.dataset.m; document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
+  ["niche","channel","csv"].forEach(m => $("#p-"+m).hidden = m !== mode);
+});
+$("#cf").onchange = e => { const f = e.target.files[0]; if (f) f.text().then(t => $("#csv").value = t); };
+fetch("/api/status").then(r => r.json()).then(s => $("#key").textContent = s.youtube_key
+  ? "YouTube Data API key found. Niche search costs ~100 units per 50 videos (10,000 free per day)."
+  : "No YOUTUBE_API_KEY set: Channel works with a UC… id (newest 15 videos via RSS) and CSV import works fully. Add a key for niche search.");
+
+$("#go").onclick = async () => {
+  $("#err").textContent = ""; $("#log").textContent = "starting…"; $("#go").disabled = true;
+  const body = { mode, query: mode === "niche" ? $("#q").value : $("#ch").value, days: +$("#days").value, pages: +$("#pages").value,
+    region: $("#region").value.toUpperCase(), shorts: $("#shorts").value, limit: +$("#limit").value, tz: +$("#tz").value, thumbs: $("#th").checked,
+    csv: mode === "csv" ? $("#csv").value : "", platform: $("#plat").value };
+  try {
+    const r = await fetch("/api/analyse", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+    const {job} = await r.json();
+    for (;;) {
+      await new Promise(f => setTimeout(f, 900));
+      const j = await (await fetch("/api/job/" + job)).json(); $("#log").textContent = j.log.join("\n");
+      if (j.state === "done") { REP = j.result; render(REP); break; }
+      if (j.state === "error") { $("#err").textContent = j.error; break; }
+    }
+  } catch (e) { $("#err").textContent = String(e); }
+  $("#go").disabled = false;
+};
+
+function bars(el, rows, max) {
+  el.innerHTML = rows.map(r => `<div>${esc(r.label)}</div><div><b><i style="width:${Math.min(100, (r.a||0)/max*100)}%"></i></b>${r.b != null ? `<b class="o"><i style="width:${Math.min(100,(r.b||0)/max*100)}%"></i></b>` : ""}<small>${esc(r.note)}</small></div>`).join("");
+}
+function render(R) {
+  $("#out").hidden = false; const P = R.performance;
+  const st = [["videos", P.videos], ["channels", P.channels], ["median views", fmt(P.median_views)], ["median views / day", fmt(P.median_vpd)],
+    ["median engagement", P.median_engagement != null ? P.median_engagement + "%" : "–"], ["total views", fmt(P.total_views)]];
+  if (R.channel && R.channel.title) st.unshift(["channel", esc(R.channel.title) + (R.channel.subs ? " · " + fmt(R.channel.subs) + " subs" : "")]);
+  $("#stats").innerHTML = st.map(([k, v]) => `<div class="stat"><b>${typeof v === "number" ? v : v}</b><span>${k}</span></div>`).join("");
+  const T = R.trend; $("#verdict").textContent = T.verdict;
+  $("#verdict").className = "verdict " + (/HOT|RISING/.test(T.verdict) ? "v-hot" : /COOL|SATUR/.test(T.verdict) ? "v-cool" : "");
+  const L = T.line, mu = Math.max(1, ...L.map(p => p.uploads)), mv = Math.max(1, ...L.map(p => Math.log10(p.median_vpd + 1))), w = 800 / L.length;
+  let s = L.map((p, i) => `<rect x="${i*w+w*.2}" y="${170 - p.uploads/mu*120}" width="${w*.6}" height="${p.uploads/mu*120}" fill="#29292b"/><text x="${i*w+w/2}" y="178" fill="#77777b" font-size="9" text-anchor="middle" font-family="monospace">${p.week}w</text>`).join("");
+  const pts = L.map((p, i) => p.uploads ? `${i*w+w/2},${160 - Math.log10(p.median_vpd+1)/mv*140}` : null).filter(Boolean);
+  s += `<polyline points="${pts.join(" ")}" fill="none" stroke="#ececed" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+  s += L.map((p, i) => p.uploads ? `<circle cx="${i*w+w/2}" cy="${160 - Math.log10(p.median_vpd+1)/mv*140}" r="3" fill="#ececed"><title>${p.uploads} uploads · ${p.median_vpd} views/day</title></circle>` : "").join("");
+  $("#chart").innerHTML = s;
+  $("#tips").innerHTML = R.tips.map(t => `<li>${esc(t)}</li>`).join("");
+  $("#top").innerHTML = `<tr><th>#</th><th>title</th><th>channel</th><th>views/day</th><th>views</th><th>eng.</th><th>length</th><th>posted</th></tr>` +
+    R.top.map((v, i) => `<tr><td class="n">${i+1}</td><td>${link(v.url, v.title)}</td><td>${esc(v.channel)}</td><td class="n">${fmt(v.vpd)}</td><td class="n">${fmt(v.views)}</td><td class="n">${v.engagement ?? "–"}${v.engagement != null ? "%" : ""}</td><td class="n">${dur(v.duration_s)}</td><td class="n">${esc((v.published||"").slice(0,10))}</td></tr>`).join("");
+  const bySubs = R.outliers.some(v => v.subs_ratio);
+  $("#outnote").textContent = bySubs ? "Videos that beat their own channel's size (views ÷ subscribers). These are the ideas, not the channels, that travel." : "Videos far above the set's median views.";
+  $("#outl").innerHTML = `<tr><th>title</th><th>channel</th><th>${bySubs ? "views ÷ subs" : "× median"}</th><th>views</th><th>length</th></tr>` +
+    R.outliers.map(v => `<tr><td>${link(v.url, v.title)}</td><td>${esc(v.channel)}</td><td class="n">${bySubs ? v.subs_ratio ?? "–" : v.outlier}×</td><td class="n">${fmt(v.views)}</td><td class="n">${dur(v.duration_s)}</td></tr>`).join("");
+  if (R.titles) {
+    bars($("#tcmp"), R.titles.features.map(f => ({label: f.feature, a: f.winners, b: f.others, note: `winners ${f.winners}% · rest ${f.others}%`})), 100);
+    $("#tw").innerHTML = R.titles.top_words.map(w => `<span>${esc(w)}</span>`).join("");
+  } else $("#tcmp").innerHTML = '<p class="faint">Need 6+ videos.</p>';
+  const ml = Math.max(1, ...R.lengths.map(l => l.median_vpd));
+  bars($("#len"), R.lengths.map(l => ({label: l.bucket, a: l.median_vpd, note: `${fmt(l.median_vpd)}/day · ${l.videos} videos`})), ml);
+  if (!R.lengths.length) $("#len").innerHTML = '<p class="faint">No duration data in this source.</p>';
+  const F = R.formats, mf = Math.max(1, F.short.median_vpd, F.long.median_vpd);
+  bars($("#fmt"), [["Shorts / vertical (≤60s)", F.short], ["Long-form", F.long]].map(([k, f]) => ({label: k, a: f.median_vpd, note: `${fmt(f.median_vpd)}/day · ${f.videos} videos`})), mf);
+  const D = R.descriptions;
+  $("#desc").innerHTML = D ? [["median length", D.median_chars + " chars"], ["with chapters", D.with_chapters + "%"], ["with links", D.with_links + "%"], ["with a call to action", D.with_cta + "%"],
+    ["hashtags (median)", D.median_hashtags], ["top tags", D.top_tags.slice(0, 12).join(", ") || "–"], ["top hashtags", D.top_hashtags.slice(0, 10).join(" ") || "–"]]
+    .map(([k, v]) => `<div class="faint mono" style="font-size:12px">${k}</div><div>${esc(v)}</div>`).join("") : '<p class="faint">No descriptions in this source.</p>';
+  const TH = R.thumbs;
+  if (TH) {
+    bars($("#thc"), TH.compare.map(c => ({label: c.feature, a: c.winners, b: c.others, note: `winners ${c.winners} · rest ${c.others}`})), Math.max(1, ...TH.compare.flatMap(c => [c.winners || 0, c.others || 0])));
+    $("#thumbs").innerHTML = TH.items.map(t => `<figure><img src="${t.img}" alt=""><figcaption>${t.palette.map(c => `<i style="background:${/^#[0-9a-f]{6}$/i.test(c) ? c : "#000"}"></i>`).join("")} br ${t.brightness} · sat ${t.saturation} · ${t.text_words}w</figcaption></figure>`).join("");
+  } else { $("#thc").innerHTML = '<p class="faint">Thumbnail analysis off.</p>'; $("#thumbs").innerHTML = ""; }
+  const days = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], cells = {}; R.timing.cells.forEach(c => cells[c.day + c.hour] = c);
+  const mx = Math.max(1.5, ...R.timing.cells.map(c => c.score));
+  let h = "<div></div>" + [0,3,6,9,12,15,18,21].map(x => `<div>${String(x).padStart(2,"0")}h</div>`).join("");
+  days.forEach(d => { h += `<div>${d}</div>`; [0,3,6,9,12,15,18,21].forEach(x => { const c = cells[d + x];
+    h += c ? `<div class="c" title="${c.n} uploads · ${c.score}× median" style="background:rgba(236,236,237,${Math.min(.85, c.score / mx * .85).toFixed(2)});color:${c.score / mx > .5 ? "#070709" : "#d6d6d8"}">${c.score}×</div>` : '<div class="c"></div>'; }); });
+  $("#heat").innerHTML = h; window.scrollTo({top: $("#out").offsetTop - 70, behavior: "smooth"});
+}
+$("#dl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(REP, null, 1)], {type: "application/json"})); a.download = "trend-scope-report.json"; a.click(); };
+</script>
+</body></html>
